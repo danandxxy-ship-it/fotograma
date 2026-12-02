@@ -384,7 +384,7 @@
   function placePicker() {
     const pk = $('#msg-pick');
     const li = openMsg && $(`#feed li[data-n="${openMsg}"]`);
-    if (!li || $('#v-game').hidden) { pk.hidden = true; openMsg = null; return; }
+    if (!li || !li.offsetParent) { pk.hidden = true; openMsg = null; return; }
     pk.hidden = false;
     const r = li.getBoundingClientRect(), w = pk.offsetWidth, h = pk.offsetHeight;
     const top = r.top - h - 6 < 8 ? r.bottom + 6 : r.top - h - 6;
@@ -426,6 +426,15 @@
   function show(view) {
     const v = localView || view;
     for (const k of ['home', 'lobby', 'game', 'end', 'howto', 'settings']) $('#v-' + k).hidden = k !== v;
+    placeChat(v);
+  }
+  // o chat (conversa + campo) é um só: muda de lugar entre o lobby, o jogo e os créditos
+  function placeChat(v) {
+    const els = ['#feed', '#chat-lock', '#f-chat'].map((s) => $(s));
+    const slot = v === 'lobby' || v === 'end' ? $('#chat-slot-' + v) : null;
+    if (slot) { if (els[0].parentNode !== slot) els.forEach((e) => slot.appendChild(e)); }
+    else if (v === 'game') { const sc = $('#scoreline'); if (els[0].parentNode !== sc.parentNode) els.forEach((e) => sc.parentNode.insertBefore(e, sc)); }
+    $('#f-chat').classList.toggle('out', !!slot);
   }
   const openLocal = (v) => { localView = v; $('#pause').hidden = true; show(v); window.scrollTo(0, 0); };
   const closeLocal = () => { localView = null; if (S) render(S); else show('home'); };
@@ -599,7 +608,7 @@
   }
 
   function renderLobby() {
-    show('lobby');
+    show('lobby'); renderFeed();
     $('#b-tv').textContent = S.screens ? 'TV ligada' : 'Mostrar na TV';
     $('#lobby-code').textContent = S.code;
     const online = S.players.filter((p) => p.connected).length;
@@ -631,7 +640,7 @@
   }
 
   function renderEnd() {
-    show('end');
+    show('end'); renderFeed();
     const R = S.roast;
     const key = R ? JSON.stringify(R) : '';
     if ($('#end-show').dataset.k !== key) { // só redesenha quando muda, para a animação não repetir

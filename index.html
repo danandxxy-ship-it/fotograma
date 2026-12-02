@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#dfe7ea">
 <title>Fotograma — adivinhe pelo frame</title>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <main id="app">
@@ -111,6 +111,7 @@
     <p id="tv-note" class="note tv-note" hidden></p>
     <h2 class="pencil">Na sala <span id="lobby-count"></span></h2>
     <ul id="lobby-players" class="tapes"></ul>
+    <div class="chat-slot" id="chat-slot-lobby"><h3 class="chat-title">Conversa</h3></div>
 
     <div id="host-box">
       <div id="key-box" class="note" hidden>
@@ -343,6 +344,7 @@
     </div>
     <h3 class="credits-title">Placar final</h3>
     <ol class="credits" id="credits"></ol>
+    <div class="chat-slot" id="chat-slot-end"><h3 class="chat-title">Conversa</h3></div>
     <button id="b-again" class="btn-roll">Jogar de novo</button>
     <button id="b-tolobby" class="btn-plain">Voltar à sala</button>
     <p id="end-wait" class="pencil-note" hidden>O anfitrião decide a próxima sessão.</p>
@@ -353,7 +355,7 @@
   <footer class="tmdb">Frames e dados: TMDB. Este jogo usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Prévias de músicas: Apple (iTunes Search API). Games: Steam. Personagens de anime: MyAnimeList (Jikan).</footer>
 </main>
 <script src="/socket.io/socket.io.js"></script>
-<script src="sfx.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="sfx.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
