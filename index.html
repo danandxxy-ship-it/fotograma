@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#dfe7ea">
 <title>Fotograma — adivinhe pelo frame</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <main id="app">
@@ -263,6 +263,12 @@
 
     <ol class="feed" id="feed" aria-live="polite" aria-label="Conversa. Toque numa mensagem para reagir"></ol>
 
+    <p class="chat-lock" id="chat-lock" hidden></p>
+    <form class="chat-row" id="f-chat" autocomplete="off">
+      <input id="in-chat" maxlength="140" placeholder="Conversar com a sala" aria-label="Mensagem para a sala" enterkeyhint="send" autocorrect="on">
+      <button type="submit" class="chat-send" aria-label="Enviar mensagem">Enviar</button>
+    </form>
+
     <ul class="scoreline" id="scoreline"></ul>
 
     <form class="slate" id="f-guess" autocomplete="off">
@@ -347,7 +353,7 @@
   <footer class="tmdb">Frames e dados: TMDB. Este jogo usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Prévias de músicas: Apple (iTunes Search API). Games: Steam. Personagens de anime: MyAnimeList (Jikan).</footer>
 </main>
 <script src="/socket.io/socket.io.js"></script>
-<script src="sfx.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="sfx.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

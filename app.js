@@ -367,12 +367,15 @@
     const feed = $('#feed');
     const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
     feed.innerHTML = S.feed.map((f) => {
-      const cls = f.t === 'guess' ? '' : { ok: 'ok', close: 'close', answer: 'answer-line', skip: 'skip', power: 'power' }[f.t] || 'sys';
-      const body = f.t === 'guess' ? `<b>${esc(f.mine ? 'Você' : f.who)}:</b> ${esc(f.text)}` : esc(f.text);
+      const cls = f.t === 'guess' ? '' : f.t === 'chat' ? 'chat' + (f.locked ? ' locked' : '') + (f.mine ? ' mine' : '') : { ok: 'ok', close: 'close', answer: 'answer-line', skip: 'skip', power: 'power' }[f.t] || 'sys';
+      const body = f.t === 'guess' || f.t === 'chat' ? `${f.locked ? '<span class="lk" aria-label="a sala só vê quando a rodada acabar">🔒</span>' : ''}<b>${esc(f.mine ? 'Você' : f.who)}:</b> ${esc(f.text)}` : esc(f.text);
       const chips = f.re && f.re.length ? `<span class="chips">${f.re.map((r) =>
         `<button type="button" class="chip${r.me ? ' me' : ''}" data-n="${f.n}" data-e="${esc(r.e)}" aria-label="${esc(r.e)} de ${esc(r.who.join(', '))}" title="${esc(r.who.join(', '))}">${esc(r.e)}${r.n > 1 ? `<i>${r.n}</i>` : ''}</button>`).join('')}</span>` : '';
       return `<li class="${cls}${openMsg === f.n ? ' picking' : ''}" data-n="${f.n}" tabindex="0">${body}${chips}</li>`;
     }).join('');
+    const lock = $('#chat-lock');
+    lock.hidden = !S.hiddenChat;
+    if (S.hiddenChat) lock.textContent = `🔒 ${S.hiddenChat === 1 ? '1 mensagem de quem já acertou aparece' : S.hiddenChat + ' mensagens de quem já acertou aparecem'} quando a rodada acabar.`;
     const lastN = S.feed.length ? S.feed[S.feed.length - 1].n : 0;
     if (atBottom || !lastFeedN || (lastN !== lastFeedN && !openMsg)) feed.scrollTop = feed.scrollHeight;
     lastFeedN = lastN;
@@ -395,6 +398,12 @@
     openMsg = openMsg === +li.dataset.n ? null : +li.dataset.n;
     renderFeed(); buzz(5);
   });
+  $('#in-chat').addEventListener('focus', () => setTimeout(() => $('#f-chat').scrollIntoView({ block: 'center', behavior: 'smooth' }), 250));
+  $('#f-chat').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#in-chat').value.trim(); if (!v) return;
+    socket.emit('chat', v); $('#in-chat').value = ''; $('#in-chat').focus();
+  };
   $('#feed').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('li[data-n]')) e.target.click(); });
   $('#feed').addEventListener('scroll', () => placePicker(), { passive: true });
   addEventListener('resize', () => placePicker());
@@ -570,6 +579,7 @@
     const lastAt = prev.feed.length ? prev.feed[prev.feed.length - 1].at : 0;
     const myName = (st.players.find((p) => p.id === st.me) || {}).name;
     if (st.feed.some((f) => f.at > lastAt && f.t === 'ok' && f.who !== myName)) SFX.play('ding');
+    else if (st.feed.some((f) => f.at > lastAt && f.t === 'chat' && !f.mine)) SFX.play('pop');
   }
 
   // botões de som
@@ -794,7 +804,7 @@
     inp.disabled = !canGuess; $('#b-guess').disabled = !canGuess; micBtn.disabled = !canGuess;
     if (!canGuess && listening) stopMic();
     if (ph !== 'guessing' || !mine.guessed) $('#bonus').hidden = true;
-    if (!listening) inp.placeholder = ph === 'guessing' ? (mine.guessed ? 'Você já acertou' : mine.skipped ? 'Ainda dá pra chutar' : music ? 'Música ou artista' : S.mode === 'char' ? 'Quem é?' : S.mode === 'game' ? 'Jogo' : 'Seu palpite') : ph === 'picking' ? `Esperando ${CLUE[0] === 'um' ? 'o' : 'a'} ${CLUE[1]}…` : 'Próximo rolo já vem';
+    if (!listening) inp.placeholder = ph === 'guessing' ? (mine.guessed ? 'Já acertou!' : mine.skipped ? 'Ainda dá pra chutar' : music ? 'Música ou artista' : S.mode === 'char' ? 'Quem é?' : S.mode === 'game' ? 'Jogo' : 'Seu palpite') : ph === 'picking' ? `Esperando ${CLUE[0] === 'um' ? 'o' : 'a'} ${CLUE[1]}…` : 'Próximo rolo já vem';
     if (canGuess && (lastPhase !== 'guessing') && !matchMedia('(pointer:coarse)').matches) inp.focus();
     lastPhase = ph;
   }

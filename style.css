@@ -706,3 +706,16 @@ body:has(.facade:not([hidden])) .tmdb { color: #e8c9a8; opacity: .7; }
 .msg-pick::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 7px, #0000000a 7px 8px); pointer-events: none; }
 .msg-pick button { width: 40px; height: 42px; border: 0; background: none; font-size: 26px; cursor: pointer; transition: transform .1s; }
 .msg-pick button:active { transform: scale(1.35); }
+
+/* chat geral: bilhete de papel com linha a lápis, separado do campo de palpite */
+.chat-row { display: flex; gap: 8px; align-items: stretch; margin: 0 0 10px; }
+.chat-row input { flex: 1; min-width: 0; padding: 9px 10px; border: 0; border-bottom: 3px solid var(--film); background: var(--lightbox-hot); font: 400 17px var(--marker); color: var(--ink); border-radius: 0; }
+.chat-row input::placeholder { color: var(--muted); }
+.chat-row input:focus-visible { outline: 3px solid var(--pencil); outline-offset: 1px; }
+.chat-send { flex: none; padding: 0 14px; border: 0; background: var(--tape); font: 800 15px var(--wide); font-variation-settings: 'wdth' 100; color: var(--ink); cursor: pointer; box-shadow: 0 1px 2px #0003; }
+.chat-send:active { transform: translateY(1px); }
+.chat-lock { margin: 0 0 6px; font: 400 15px var(--marker); color: var(--muted); }
+.feed .chat b { color: var(--pencil); }
+.feed .chat.mine b { color: var(--film); }
+.feed .chat.locked { background: #d9d4c655; }
+.feed .lk { margin-right: 4px; font-size: 12px; }

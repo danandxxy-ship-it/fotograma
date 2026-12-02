@@ -107,9 +107,27 @@ class Room {
   push(item) {
     this.feedSeq = (this.feedSeq || 0) + 1;
     this.feed.push({ ...item, n: this.feedSeq, re: {}, at: Date.now() });
-    if (this.feed.length > 40) this.feed.shift();
+    if (this.feed.length > 70) this.feed.shift();
     // bots às vezes reagem a quem acertou primeiro
     if (item.t === 'ok' && /em 1º/.test(item.text)) { const n = this.feedSeq; this.botReactMsg(0.5, n, ['🔥', '👏', '😱', '😡'], item.pid); }
+  }
+  // chat geral da sala. Na hora do palpite, quem já acertou conversa só com quem também acertou
+  // (e quem ainda chuta não pode soltar o título no chat); tudo abre para a sala na revelação.
+  chat(id, raw) {
+    const p = this.players.get(id); if (!p) return false;
+    const text = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    if (!text) return false;
+    const now = Date.now();
+    if (now - (p.lastChat || 0) < 700) return false;
+    p.lastChat = now;
+    let secret = false;
+    if (this.phase === 'guessing') {
+      const leaks = (k) => k && check(text, k).result === 'correct';
+      secret = !!p.guessed || (!(this.title && this.title.isVF) && (leaks(this.key) || leaks(this.artistKey)));
+    }
+    this.push({ t: 'chat', who: p.name, pid: id, text, secret, round: this.round });
+    this.broadcast();
+    return true;
   }
   // reagir a uma mensagem do feed: uma reação por pessoa por mensagem (tocar no mesmo emoji tira)
   reactMsg(id, n, e) {
@@ -519,7 +537,9 @@ class Room {
         fx: Object.keys(p.fx || {}).filter((k) => p.fx[k] > now), toll: !!p.toll,
       })),
       arcade: this.settings.arcade ? this.arcadeFor(forId, now) : null,
-      feed: this.feed.slice(-25).map(({ re, pid, ...f }) => ({ ...f, mine: pid === forId, re: Object.entries(re).map(([e, ids]) => ({ e, n: ids.length, me: ids.includes(forId), who: ids.map((x) => this.players.get(x)?.name).filter(Boolean) })) })),
+      hiddenChat: this.phase === 'guessing' && !(this.players.get(forId) || {}).guessed
+        ? this.feed.filter((f) => f.t === 'chat' && f.secret && f.round === this.round && f.pid !== forId).length : 0,
+      feed: this.feed.filter((f) => !(f.t === 'chat' && f.secret && f.pid !== forId && f.round === this.round && this.phase === 'guessing' && !((this.players.get(forId) || {}).guessed))).slice(-40).map(({ re, pid, secret, round, ...f }) => ({ ...f, locked: !!secret && round === this.round && this.phase === 'guessing', mine: pid === forId, re: Object.entries(re).map(([e, ids]) => ({ e, n: ids.length, me: ids.includes(forId), who: ids.map((x) => this.players.get(x)?.name).filter(Boolean) })) })),
     };
   }
   arcadeFor(id, now) {

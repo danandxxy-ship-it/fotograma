@@ -112,6 +112,7 @@ io.on('connection', (socket) => {
     if (r) socket.emit('verdict', { result: r.result, exact: !!r.exact, pts: r.pts || 0, artistOnly: !!r.artistOnly, place: r.place || 0, placeBonus: r.placeBonus || 0, exactBonus: r.exactBonus || 0, left: r.left || 0, heat: r.heat || null, double: !!r.double, toll: r.toll || 0, card: !!r.card });
   });
   socket.on('skip', () => room && room.skip(pid));
+  socket.on('chat', (t) => { if (room) room.chat(pid, t); });
   socket.on('vf', (v) => { if (!room) return; const r = room.answerVF(pid, v === true); if (r) socket.emit('verdict', { result: r.result, left: r.left || 0 }); });
   // reações: emojis subindo na tela de todo mundo
   const REACT = ['😂', '🔥', '😱', '👏', '🤯', '💀', '😡', '❤️'];

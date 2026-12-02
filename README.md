@@ -93,3 +93,10 @@ Uma tela grande mostra o jogo, e cada pessoa joga pelo celular.
 
 ## Créditos finais com zoeira
 No fim, quem ganhou leva o **Fotograma de Ouro** com um elogio, quem ficou por último leva a **Pipoca Murcha** com uma zoeira, e saem até 4 prêmios engraçados (Dedo mais rápido, Mira de sniper, Chutador profissional, Rei do quase, Não sei, não vi, Fã do elenco, Encrenqueiro, Saco de pancada). As frases saem do que cada um fez na partida (`roast.js`), e todo mundo vê as mesmas, inclusive a TV.
+
+## Chat da sala
+Um campo "Conversar com a sala" fica sempre disponível durante a partida, separado do campo de palpite. Assim quem já acertou continua falando com os amigos.
+- Para ninguém entregar a resposta, a fala de quem já acertou aparece só para quem também acertou, com um cadeado. Quem ainda chuta vê um aviso ("1 mensagem de quem já acertou aparece quando a rodada acabar").
+- Se alguém ainda chutando escrever o título no chat, a mensagem também fica guardada (só ele a vê, com cadeado).
+- Na revelação tudo abre para a sala. A TV nunca mostra mensagens guardadas.
+- Limites: 140 caracteres e uma mensagem a cada 0,7 s. As mensagens aceitam reações com emoji como o resto do feed.
